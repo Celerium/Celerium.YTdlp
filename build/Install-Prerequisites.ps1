@@ -113,7 +113,7 @@ Write-Verbose " - (2/2) - $(Get-Date -Format MM-dd-HH:mm) - Installing modules"
 
 foreach ($ValidModule in $ValidModules) {
 
-    #Only the latest published version is accepted, older installed versions do not count
+    #Runner images ship older modules (e.g. Pester 5.x) so CI uses -Update to get the latest published version
     $InstalledModule = Get-Module -Name $ValidModule.Name -ListAvailable | Sort-Object Version -Descending | Select-Object -First 1
 
     if ($null -eq $InstalledModule) {

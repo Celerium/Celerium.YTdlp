@@ -42,7 +42,7 @@ jobs:
           "version=$Version" | Add-Content -Path $env:GITHUB_OUTPUT
 
       - name: Install prerequisites
-        run: ./build/Install-Prerequisites.ps1 -Verbose
+        run: ./build/Install-Prerequisites.ps1 -Update -Verbose
 
       - name: Build module
         run: ./build/Invoke-ModuleBuild.ps1 -Version '${{ steps.version.outputs.version }}' -Verbose
