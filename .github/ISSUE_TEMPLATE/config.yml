@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Project Documentation
+    url: https://celerium.github.io/Celerium.YTdlp/
+    about: Read through the generated documentation
+  - name: yt-dlp Documentation
+    url: https://github.com/yt-dlp/yt-dlp#usage-and-options
+    about: Read through the yt-dlp documentation (issues with downloading specific sites belong in the yt-dlp project)

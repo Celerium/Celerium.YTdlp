@@ -1,0 +1,74 @@
+name: Docs
+
+# Generates the markdown help in /docs with the scripts in /build & publishes it with GitHub Pages
+# Repository settings -> Pages -> Build and deployment -> Source: GitHub Actions
+
+on:
+  push:
+    branches: [ "main", "master" ]
+    paths:
+      - 'Celerium.YTdlp/**'
+      - 'docs/**'
+      - 'build/**'
+      - 'README.md'
+      - '.github/CONTRIBUTING.md'
+      - '.github/workflows/docs.yml'
+  pull_request:
+    branches: [ "main", "master" ]
+    paths:
+      - 'Celerium.YTdlp/**'
+      - 'docs/**'
+      - 'build/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install prerequisites
+        run: ./build/Install-Prerequisites.ps1 -Verbose
+
+      - name: Generate help content
+        run: ./build/Invoke-HelpContent.ps1 -Verbose
+
+      - name: Build site with Jekyll
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./docs
+          destination: ./_site
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./_site
+
+  deploy:
+    name: Deploy docs
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

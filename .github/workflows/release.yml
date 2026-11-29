@@ -1,0 +1,76 @@
+name: Release
+
+# Builds, tests, & publishes the module to the PowerShell Gallery when a version tag is pushed
+#   1. Update ModuleVersion in Celerium.YTdlp/Celerium.YTdlp.psd1
+#   2. Push a tag that matches the version, example: v1.0.0
+# Requires the repository secret PSGALLERY_API_KEY
+
+on:
+  push:
+    tags: [ "v*" ]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish to the PowerShell Gallery & create a GitHub release'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build, test, & publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Get module version
+        id: version
+        run: |
+          $Version = (Import-PowerShellDataFile -Path ./Celerium.YTdlp/Celerium.YTdlp.psd1).ModuleVersion
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$Version") {
+              throw "The tag [ $env:GITHUB_REF_NAME ] does not match the module version [ v$Version ]"
+          }
+          "version=$Version" | Add-Content -Path $env:GITHUB_OUTPUT
+
+      - name: Install prerequisites
+        run: ./build/Install-Prerequisites.ps1 -Verbose
+
+      - name: Build module
+        run: ./build/Invoke-ModuleBuild.ps1 -Version '${{ steps.version.outputs.version }}' -Verbose
+
+      - name: Test built module
+        run: ./build/Invoke-PesterTests.ps1 -BuildTarget built -Version '${{ steps.version.outputs.version }}' -ExcludeTag Online, Integration -Output Normal
+
+      - name: Package module
+        run: |
+          $Version = '${{ steps.version.outputs.version }}'
+          Compress-Archive -Path "./build/Celerium.YTdlp/$Version" -DestinationPath "./build/Celerium.YTdlp-$Version.zip" -Force
+
+      - name: Upload built module
+        uses: actions/upload-artifact@v7
+        with:
+          name: Celerium.YTdlp-${{ steps.version.outputs.version }}
+          path: build/Celerium.YTdlp-${{ steps.version.outputs.version }}.zip
+
+      - name: Publish to the PowerShell Gallery
+        if: github.ref_type == 'tag' || inputs.publish
+        env:
+          PSGALLERY_API_KEY: ${{ secrets.PSGALLERY_API_KEY }}
+        run: |
+          if (-not $env:PSGALLERY_API_KEY) { throw 'The PSGALLERY_API_KEY secret is not set' }
+          ./build/Publish-CeleriumModule.ps1 -Version '${{ steps.version.outputs.version }}' -NuGetApiKey $env:PSGALLERY_API_KEY -Verbose
+
+      - name: Create GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$env:GITHUB_REF_NAME" "./build/Celerium.YTdlp-${{ steps.version.outputs.version }}.zip" --generate-notes --title "$env:GITHUB_REF_NAME"

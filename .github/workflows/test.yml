@@ -1,0 +1,121 @@
+name: Test
+
+# Builds the module & runs the Pester tests with
+#   - Windows PowerShell 5.1 (Windows)
+#   - PowerShell 7+         (Windows, Linux, & macOS)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+  schedule:
+    # Weekly run to catch changes in the prerequisite modules, runners, & yt-dlp
+    - cron: '21 8 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows PowerShell 5.1 (Windows)
+            os: windows-latest
+            shell: powershell
+          - name: PowerShell 7+ (Windows)
+            os: windows-latest
+            shell: pwsh
+          - name: PowerShell 7+ (Linux)
+            os: ubuntu-latest
+            shell: pwsh
+          - name: PowerShell 7+ (macOS)
+            os: macos-latest
+            shell: pwsh
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    env:
+      # Avoids the low anonymous GitHub API rate limit when checking for the latest yt-dlp release
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Show PowerShell version
+        run: $PSVersionTable | Out-String
+
+      - name: Install prerequisites
+        run: ./build/Install-Prerequisites.ps1 -Verbose
+
+      # Linux & macOS use the standalone yt-dlp release so the integration tests can run
+      - name: Install yt-dlp (Linux & macOS)
+        if: runner.os != 'Windows'
+        shell: pwsh
+        run: |
+          $Asset = if ($IsMacOS) { 'yt-dlp_macos' } else { 'yt-dlp_linux' }
+          $BinPath = Join-Path -Path $HOME -ChildPath '.local/bin'
+          New-Item -Path $BinPath -ItemType Directory -Force | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/yt-dlp/yt-dlp/releases/latest/download/$Asset" -OutFile (Join-Path -Path $BinPath -ChildPath 'yt-dlp')
+          chmod +x (Join-Path -Path $BinPath -ChildPath 'yt-dlp')
+          Add-Content -Path $env:GITHUB_PATH -Value $BinPath
+
+      # Windows uses the module to install yt-dlp with winget which also tests Install-YTdlp
+      - name: Install yt-dlp with Install-YTdlp (Windows)
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        run: |
+          if (-not (Get-Command -Name winget -ErrorAction SilentlyContinue)) {
+              Write-Warning 'winget is not available on this runner, skipping'
+              return
+          }
+          Import-Module ./Celerium.YTdlp/Celerium.YTdlp.psd1 -Force
+          Install-YTdlp -Verbose
+          Get-YTdlpVersion | Format-List
+          Add-Content -Path $env:GITHUB_PATH -Value (Join-Path -Path $env:LOCALAPPDATA -ChildPath 'Microsoft\WinGet\Links')
+
+      - name: Build module
+        run: ./build/Invoke-ModuleBuild.ps1 -Verbose
+
+      - name: Test source module
+        run: ./build/Invoke-PesterTests.ps1 -BuildTarget notBuilt -ExcludeTag Online -Output Normal
+
+      - name: Test built module
+        run: ./build/Invoke-PesterTests.ps1 -BuildTarget built -ExcludeTag Online -Output Normal
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-${{ matrix.os }}-${{ matrix.shell }}
+          path: build/*_Results.xml
+          if-no-files-found: warn
+
+  online:
+    name: Online tests (links & GitHub API)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install prerequisites
+        run: ./build/Install-Prerequisites.ps1 -Verbose
+
+      - name: Run online tests
+        run: ./build/Invoke-PesterTests.ps1 -BuildTarget notBuilt -IncludeTag Online -Output Normal

@@ -1,0 +1,11 @@
+# Test output
+build/*_Results.xml
+build/*.zip
+
+# Download examples
+examples/Downloads/
+
+# Editor & OS files
+.vscode/
+Thumbs.db
+.DS_Store
