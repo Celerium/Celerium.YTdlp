@@ -7,41 +7,71 @@ nav_order: 3
 [Source Contributing Guide](https://github.com/Celerium/Celerium.YTdlp/blob/main/.github/CONTRIBUTING.md)
 
 ---
-# How to contribute to this module
 
-## **Did you find a bug?**
+# Contributing to Celerium.YTdlp
 
-* **Ensure the bug was not already reported** by searching on GitHub under [Issues](https://github.com/Celerium/Celerium.YTdlp/issues).
+Thank you for helping improve Celerium.YTdlp! This guide explains how to report a problem, suggest a change, & submit a pull request.
 
-* If you're unable to find an open issue addressing the problem, [open a new one](https://github.com/Celerium/Celerium.YTdlp/issues/new). Be sure to include a **title and clear description**, as much relevant information as possible, and a **code sample** or an **executable test case** demonstrating the expected behavior that is not occurring.
+## Report a bug or ask for help
 
-## **Did you write a patch that fixes a bug?**
+- Search the [existing issues](https://github.com/Celerium/Celerium.YTdlp/issues) first, someone may already have reported it.
+- If nothing matches, [open a new issue](https://github.com/Celerium/Celerium.YTdlp/issues/new/choose) & pick the form that fits: bug report, feature request, documentation request, or help request.
+- Never post API keys, tokens, passwords, or customer data. Redact them from code samples & logs.
+- Report security vulnerabilities privately, as described in the [security policy](https://github.com/Celerium/Celerium.YTdlp/blob/main/.github/SECURITY.md).
 
-* Open a new GitHub pull request (PR) with the patch.
+## Suggest a feature or a change
 
-* Ensure the PR description clearly describes the problem and solution. Include the relevant issue number if applicable.
+- Open a [feature request](https://github.com/Celerium/Celerium.YTdlp/issues/new?template=feature_request.yml) that describes the problem & the outcome you would like.
+- Discuss larger changes in an issue before you start writing code.
 
-## **Do you intend to add a new feature or change an existing one?**
+## Submit a pull request
 
-* Suggest your change by creating a GitHub issue tagged with "Enhancement"
+1. Fork the repository & create a branch from `main`.
+2. Make your change & follow the [code standards](#code-standards).
+3. Add or update the Pester tests & the comment-based help.
+4. Run the tests on Windows PowerShell 5.1 & PowerShell 7+ (see [Development workflow](#development-workflow)).
+5. Open a pull request & complete the pull request template.
 
-* Create a branch and start working on your new feature, following feedback from the community.
+Pull requests are reviewed as time allows. Code cleanup is usually merged when the next version is released.
 
-* Once the new feature is ready, submit a pull request. If the feature is accepted and has passed all CI testing, the pull request will be approved.
+## Development workflow
 
-Thanks! :heart:
+All the build scripts are in the `build` folder. `<Version>` is the `ModuleVersion` in `Celerium.YTdlp/Celerium.YTdlp.psd1`.
 
-## Building & testing
+```powershell
+# Install or update the build & test prerequisites
+./build/Install-Prerequisites.ps1
 
-1. Install the latest prerequisites: `.\build\Install-Prerequisites.ps1`
-2. Build the module: `.\build\Invoke-ModuleBuild.ps1`
-3. Run the tests against the source & built module (Pester):
-   - `.\build\Invoke-PesterTests.ps1 -ExcludeTag Online`
-   - `.\build\Invoke-PesterTests.ps1 -BuildTarget built -ExcludeTag Online`
-4. Update the documentation after changing or adding a function (add new functions to `docs\functions.csv`): `.\build\Invoke-HelpContent.ps1`
+# Add a new function or regenerate the generated functions, the module specific notes below explain how
+Get-Help ./build/New-Command.ps1 -Full
 
-Every function must work in Windows PowerShell 5.1 and PowerShell 7+ on Windows, Linux, & macOS. All parameters & variables use PascalCase, new functions are added to the `FunctionsToExport` list of the module manifest (`.\build\New-Command.ps1 -Name <Verb-Noun>` scaffolds a new function & adds it to the manifest).
+# Test the source module, build the module, & test the built module
+./build/Invoke-PesterTests.ps1 -Version <Version> -BuildTarget notBuilt
+./build/Invoke-ModuleBuild.ps1 -Version <Version>
+./build/Invoke-PesterTests.ps1 -Version <Version> -BuildTarget built
 
+# Regenerate the documentation in the docs folder
+./build/Invoke-HelpContent.ps1
+```
+
+- Run the tests with Windows PowerShell 5.1 (`powershell.exe`) & PowerShell 7+ (`pwsh`). The CI workflow runs them on every supported platform.
+- The documentation in `docs` is generated from the comment-based help. Update the help, not the markdown.
+- The built module (`build/Celerium.YTdlp/<Version>`) is not committed.
+
+## Code standards
+
+- Use PascalCase for functions, parameters, variables, & scripts, & an approved verb (`Get-Verb`) for every function.
+- Use full command names, never aliases.
+- Code must run on Windows PowerShell 5.1 & PowerShell 7+. Do not use `??`, `?.`, the ternary operator, `&&` / `||`, or `ForEach-Object -Parallel`.
+- Build paths with `Join-Path`.
+- Commands that change state support `-WhatIf` & `-Confirm` (`SupportsShouldProcess`).
+- Unit tests are offline & repeatable: mock every API request & only use made-up values. Tests that need a real API or the internet are tagged (such as `Live` or `Online`).
+
+## Module specific notes
+
+- The functions are hand written wrappers for yt-dlp. Scaffold one with `./build/New-Command.ps1 -Name <Verb-Noun>` (public functions are not grouped in folders, add `-Category <Category> -Scope Private` for a private function). The noun must start with `YTdlp`. The script adds the function to `FunctionsToExport` in `Celerium.YTdlp/Celerium.YTdlp.psd1`, so update it by hand when you rename or remove a function.
+- New functions must be added to `docs/functions.csv`.
+- No tests are skipped by default: `Online` tests need an internet connection & `Integration` tests need yt-dlp installed (`Install-YTdlp` uses winget, they are skipped when it is missing). Use `./build/Invoke-PesterTests.ps1 -Version <Version> -BuildTarget notBuilt -ExcludeTag Online, Integration` to run only the offline tests.
 ---
 
-> Based off of the Ruby on Rails project [contribution guide](https://github.com/rails/rails/blob/master/CONTRIBUTING.md).
+Thank you! :heart:

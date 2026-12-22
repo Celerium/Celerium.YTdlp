@@ -1,8 +1,14 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Project Documentation
+  - name: 📖 Project documentation
     url: https://celerium.github.io/Celerium.YTdlp/
-    about: Read through the generated documentation
-  - name: yt-dlp Documentation
-    url: https://github.com/yt-dlp/yt-dlp#usage-and-options
-    about: Read through the yt-dlp documentation (issues with downloading specific sites belong in the yt-dlp project)
+    about: Guides & the help for every command of Celerium.YTdlp
+  - name: 🔌 y
+    url: t
+    about: The documentation of the API or tool that Celerium.YTdlp uses
+  - name: 🔌 h
+    url: t
+    about: The documentation of the API or tool that Celerium.YTdlp uses
+  - name: 🌐 Celerium website
+    url: https://celerium.org
+    about: More PowerShell modules & projects by Celerium

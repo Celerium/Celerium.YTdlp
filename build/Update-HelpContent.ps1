@@ -321,6 +321,7 @@ nav_order: 3
 
 ---
 
+
 "@
         Write-DocFile -Path (Join-Path -Path $HelpDocsPath -ChildPath 'Contributing.md') -Content ($ContributingFrontMatter + [System.IO.File]::ReadAllText($ContributingPath))
 
