@@ -1,13 +1,12 @@
 ---
-external help file: Celerium.YTdlp-help.xml
 Module Name: Celerium.YTdlp
 online version: https://github.com/Celerium/Celerium.YTdlp
-schema: 2.0.0
 title: Home
 has_children: true
 layout: default
 nav_order: 1
 ---
+
 <h1 align="center">
   <br>
   <a href="https://github.com/yt-dlp/yt-dlp"><img src="https://raw.githubusercontent.com/Celerium/Celerium.YTdlp/refs/heads/main/.github/images/PoSHGallery_Celerium.YTdlp.png" alt="Celerium.YTdlp" width="200"></a>

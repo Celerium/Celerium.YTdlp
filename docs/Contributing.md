@@ -4,7 +4,7 @@ parent: Home
 nav_order: 3
 ---
 
-[Source Contributing Guide](https://github.com/Celerium/Celerium.YTdlp/blob/master/.github/CONTRIBUTING.md)
+[Source Contributing Guide](https://github.com/Celerium/Celerium.YTdlp/blob/main/.github/CONTRIBUTING.md)
 
 ---
 # How to contribute to this module

@@ -18,7 +18,7 @@ I recommend downloading the CSV from the link provided rather then viewing the t
 ## CSV markdown table
 
 |Category|Function|Example|Complete|Notes|
-|---|---|---|---|---|
+|--------|--------|-------|--------|-----|
 |Install|Install-YTdlp|N/A|Yes|Installs yt-dlp (and the FFmpeg & Deno dependencies) using winget|
 |Install|Update-YTdlp|N/A|Yes|Updates yt-dlp to the latest stable version|
 |Install|Get-YTdlpVersion|N/A|Yes|Compares the local yt-dlp version to the latest stable version|

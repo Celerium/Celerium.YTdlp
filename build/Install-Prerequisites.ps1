@@ -25,7 +25,7 @@
 .PARAMETER Modules
     Defines one or more modules to install
 
-    Default value: ModuleBuilder, Pester, platyPS, Microsoft.PowerShell.PlatyPS, PSScriptAnalyzer, Microsoft.PowerShell.PSResourceGet
+    Default value: ModuleBuilder, Pester, Microsoft.PowerShell.PlatyPS, PSScriptAnalyzer, Microsoft.PowerShell.PSResourceGet
 
 .PARAMETER Update
     Update the modules if they are already installed
@@ -45,7 +45,7 @@
     Progress information is sent to the console while the script is running.
 
 .INPUTS
-    Modules[string]
+    N/A
 
 .OUTPUTS
     N/A
@@ -64,9 +64,9 @@
 
 [CmdletBinding(SupportsShouldProcess = $true)]
     param(
-        [Parameter(Mandatory = $false, ValueFromPipeline = $true)]
+        [Parameter(Mandatory = $false)]
         [ValidateNotNullOrEmpty()]
-        [string[]]$Modules = @('ModuleBuilder', 'Pester', 'platyPS', 'Microsoft.PowerShell.PlatyPS', 'PSScriptAnalyzer', 'Microsoft.PowerShell.PSResourceGet'),
+        [string[]]$Modules = @('ModuleBuilder', 'Pester', 'Microsoft.PowerShell.PlatyPS', 'PSScriptAnalyzer', 'Microsoft.PowerShell.PSResourceGet'),
 
         [Parameter(Mandatory = $false)]
         [switch]$Update
