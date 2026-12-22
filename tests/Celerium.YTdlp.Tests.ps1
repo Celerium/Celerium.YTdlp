@@ -163,7 +163,7 @@ Describe "Testing the [ $BuildTarget ] version of [ $ModuleName ] with [ $Pester
         }
 
         It "Manifest [ Copyright ] has valid data" {
-            $Module.Copyright | Should -Be 'https://github.com/Celerium/Celerium.YTdlp/blob/master/LICENSE'
+            $Module.Copyright | Should -Be 'https://github.com/Celerium/Celerium.YTdlp/blob/main/LICENSE'
         }
 
         It "Manifest [ Description ] is not empty" {
@@ -206,7 +206,7 @@ Describe "Testing the [ $BuildTarget ] version of [ $ModuleName ] with [ $Pester
         }
 
         It "Manifest [ LicenseUri ] has valid data" {
-            $Module.LicenseUri | Should -Be 'https://github.com/Celerium/Celerium.YTdlp/blob/master/LICENSE'
+            $Module.LicenseUri | Should -Be 'https://github.com/Celerium/Celerium.YTdlp/blob/main/LICENSE'
         }
 
         It "Manifest [ ProjectUri ] has valid data" {
@@ -218,7 +218,7 @@ Describe "Testing the [ $BuildTarget ] version of [ $ModuleName ] with [ $Pester
         }
 
         It "Manifest [ ReleaseNotes ] has valid data" {
-            $Module.ReleaseNotes | Should -Be 'https://github.com/Celerium/Celerium.YTdlp/blob/master/README.md'
+            $Module.ReleaseNotes | Should -Be 'https://github.com/Celerium/Celerium.YTdlp/blob/main/README.md'
         }
 
         It "Manifest [ HelpInfoUri ] is empty" {

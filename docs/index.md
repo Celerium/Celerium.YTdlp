@@ -178,13 +178,13 @@ Contributions are what makes the open-source community such an amazing place to 
 If you have a suggestion that would make this better, please fork the repo and create a pull request. You can also simply open an issue with the tag "enhancement".
 Don't forget to give the project a star! Thanks again!
 
-See the [CONTRIBUTING](https://github.com/Celerium/Celerium.YTdlp/blob/master/.github/CONTRIBUTING.md) guide for more information about contributing.
+See the [CONTRIBUTING](https://github.com/Celerium/Celerium.YTdlp/blob/main/.github/CONTRIBUTING.md) guide for more information about contributing.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## License
 
-Distributed under the MIT license. See [LICENSE](https://github.com/Celerium/Celerium.YTdlp/blob/master/LICENSE) for more information.
+Distributed under the MIT license. See [LICENSE](https://github.com/Celerium/Celerium.YTdlp/blob/main/LICENSE) for more information.
 
 [![GitHub_License][GitHub_License-shield]][GitHub_License-url]
 
@@ -200,7 +200,7 @@ Distributed under the MIT license. See [LICENSE](https://github.com/Celerium/Cel
 [GitHub_Pages-url]:                 https://github.com/Celerium/Celerium.YTdlp/actions/workflows/docs.yml
 
 [GitHub_License-shield]:            https://img.shields.io/github/license/celerium/Celerium.YTdlp?style=for-the-badge
-[GitHub_License-url]:               https://github.com/Celerium/Celerium.YTdlp/blob/master/LICENSE
+[GitHub_License-url]:               https://github.com/Celerium/Celerium.YTdlp/blob/main/LICENSE
 
 [PoshGallery_Version-shield]:       https://img.shields.io/powershellgallery/v/Celerium.YTdlp?include_prereleases&style=for-the-badge
 [PoshGallery_Version-url]:          https://www.powershellgallery.com/packages/Celerium.YTdlp

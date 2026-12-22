@@ -33,7 +33,7 @@
     Description = 'This module provides a PowerShell wrapper for the yt-dlp open source audio/video downloader. It can install & update yt-dlp using winget, download videos & audio using the highest quality settings, and read video metadata.'
 
     # Copyright information of this module
-    Copyright = 'https://github.com/Celerium/Celerium.YTdlp/blob/master/LICENSE'
+    Copyright = 'https://github.com/Celerium/Celerium.YTdlp/blob/main/LICENSE'
 
     # Minimum version of the Windows PowerShell engine required by this module
     PowerShellVersion = '5.1'
@@ -116,7 +116,7 @@
             Tags = @('YTdlp', 'yt-dlp', 'YouTube', 'Video', 'Audio', 'Downloader', 'winget', 'PowerShell', 'Windows', 'MacOS', 'Linux', 'PSEdition_Desktop', 'PSEdition_Core', 'Celerium')
 
             # A URL to the license for this module.
-            LicenseUri = 'https://github.com/Celerium/Celerium.YTdlp/blob/master/LICENSE'
+            LicenseUri = 'https://github.com/Celerium/Celerium.YTdlp/blob/main/LICENSE'
 
             # A URL to the main website for this project.
             ProjectUri = 'https://github.com/Celerium/Celerium.YTdlp'
@@ -125,7 +125,7 @@
             IconUri = 'https://raw.githubusercontent.com/Celerium/Celerium.YTdlp/refs/heads/main/.github/images/PoSHGallery_Celerium.YTdlp.png'
 
             # ReleaseNotes of this module
-            ReleaseNotes = 'https://github.com/Celerium/Celerium.YTdlp/blob/master/README.md'
+            ReleaseNotes = 'https://github.com/Celerium/Celerium.YTdlp/blob/main/README.md'
 
             # Identifies the module as a prerelease version in online galleries.
             #PreRelease = 'BETA'
