@@ -194,8 +194,8 @@ Distributed under the MIT license. See [LICENSE](https://github.com/Celerium/Cel
 <!-- MARKDOWN LINKS & IMAGES -->
 <!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
 
-[GitHub_Test-shield]:               https://img.shields.io/github/actions/workflow/status/celerium/Celerium.YTdlp/test.yml?style=for-the-badge&label=Tests
-[GitHub_Test-url]:                  https://github.com/Celerium/Celerium.YTdlp/actions/workflows/test.yml
+[GitHub_Test-shield]:               https://img.shields.io/github/actions/workflow/status/celerium/Celerium.YTdlp/ci.yml?style=for-the-badge&label=Tests
+[GitHub_Test-url]:                  https://github.com/Celerium/Celerium.YTdlp/actions/workflows/ci.yml
 
 [GitHub_Pages-shield]:              https://img.shields.io/github/actions/workflow/status/celerium/Celerium.YTdlp/docs.yml?style=for-the-badge&label=GitHub%20Pages
 [GitHub_Pages-url]:                 https://github.com/Celerium/Celerium.YTdlp/actions/workflows/docs.yml

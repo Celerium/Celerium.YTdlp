@@ -1,24 +1,12 @@
-name: Docs
+name: Documentation
 
 # Generates the markdown help in /docs with the scripts in /build & publishes it with GitHub Pages
 # Repository settings -> Pages -> Build and deployment -> Source: GitHub Actions
+# Runs on every push to main, the site is only published from main
 
 on:
   push:
-    branches: [ "main", "master" ]
-    paths:
-      - 'Celerium.YTdlp/**'
-      - 'docs/**'
-      - 'build/**'
-      - 'README.md'
-      - '.github/CONTRIBUTING.md'
-      - '.github/workflows/docs.yml'
-  pull_request:
-    branches: [ "main", "master" ]
-    paths:
-      - 'Celerium.YTdlp/**'
-      - 'docs/**'
-      - 'build/**'
+    branches: [ "main" ]
   workflow_dispatch:
 
 permissions:
@@ -59,7 +47,7 @@ jobs:
 
   deploy:
     name: Deploy docs
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:

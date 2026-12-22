@@ -1,4 +1,4 @@
-name: Test
+name: CI
 
 # Builds the module & runs the Pester tests with
 #   - Windows PowerShell 5.1 (Windows)
@@ -6,9 +6,7 @@ name: Test
 
 on:
   push:
-    branches: [ "main", "master" ]
   pull_request:
-    branches: [ "main", "master" ]
   workflow_dispatch:
   schedule:
     # Weekly run to catch changes in the prerequisite modules, runners, & yt-dlp

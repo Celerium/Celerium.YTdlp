@@ -40,7 +40,7 @@ Thanks! :heart:
    - `.\build\Invoke-PesterTests.ps1 -BuildTarget built -ExcludeTag Online`
 4. Update the documentation after changing or adding a function (add new functions to `docs\functions.csv`): `.\build\Invoke-HelpContent.ps1`
 
-Every function must work in Windows PowerShell 5.1 and PowerShell 7+ on Windows, Linux, & macOS. All parameters & variables use PascalCase, new functions are added to the `FunctionsToExport` list of the module manifest.
+Every function must work in Windows PowerShell 5.1 and PowerShell 7+ on Windows, Linux, & macOS. All parameters & variables use PascalCase, new functions are added to the `FunctionsToExport` list of the module manifest (`.\build\New-Command.ps1 -Name <Verb-Noun>` scaffolds a new function & adds it to the manifest).
 
 ---
 

@@ -1,0 +1,117 @@
+name: ChangeLog
+
+# Adds the notes of the latest release to CHANGELOG.md on the default branch
+#
+# Runs after the Release workflow completes successfully. The release tag is v<ModuleVersion> of the manifest
+# of the commit the Release workflow ran on, nothing is changed when that release does not exist (a dry run)
+# Run it manually with a tag to add an older release
+#
+# When the release has no notes, GitHub generates them from the merged pull requests & commits
+
+on:
+  workflow_run:
+    workflows: [ Release ]
+    types: [ completed ]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'The tag of the release, such as v1.0.0'
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: changelog
+  cancel-in-progress: false
+
+jobs:
+
+  changelog:
+    name: Update CHANGELOG.md
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+
+      - name: Get the release tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          $Tag = "$env:INPUT_TAG".Trim()
+          if (-not $Tag) {
+            # The version of the manifest of the commit the Release workflow ran on
+            $ManifestPath = Join-Path -Path $env:RUNNER_TEMP -ChildPath 'Celerium.YTdlp.psd1'
+            git show "$($env:HEAD_SHA):Celerium.YTdlp/Celerium.YTdlp.psd1" | Set-Content -Path $ManifestPath -Encoding utf8
+            if ($LASTEXITCODE -ne 0) { throw "The manifest of the commit [ $env:HEAD_SHA ] could not be read" }
+            $Tag = "v$((Import-PowerShellDataFile -Path $ManifestPath).ModuleVersion)"
+          }
+
+          gh release view $Tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -ne 0) {
+            if ($env:INPUT_TAG) { throw "The release [ $Tag ] was not found" }
+            Write-Output "The release [ $Tag ] does not exist (the Release workflow was a dry run), CHANGELOG.md is not changed"
+            Add-Content -Path $env:GITHUB_OUTPUT -Value 'skip=true'
+            exit 0
+          }
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "tag=$Tag"
+
+      - name: Add the release to CHANGELOG.md
+        if: steps.tag.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.tag.outputs.tag }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          $Tag = "$env:RELEASE_TAG".Trim()
+          if (-not $Tag) { throw 'No release tag was provided' }
+
+          $Release = gh release view $Tag --repo $env:GITHUB_REPOSITORY --json body,publishedAt,url | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw "The release [ $Tag ] was not found" }
+
+          $Notes = "$($Release.body)".Trim()
+          if (-not $Notes) {
+            # The release has no notes, GitHub generates them & they are also saved to the release
+            $Notes = (gh api "repos/$env:GITHUB_REPOSITORY/releases/generate-notes" -f tag_name=$Tag --jq '.body' | Out-String).Trim()
+            if ($Notes) { gh release edit $Tag --repo $env:GITHUB_REPOSITORY --notes $Notes }
+          }
+          if (-not $Notes) { $Notes = 'No notable changes' }
+
+          $Path       = './CHANGELOG.md'
+          $Marker     = '<!-- releases -->'
+          $Heading    = "## [$Tag]($($Release.url)) - $(([datetime]$Release.publishedAt).ToUniversalTime().ToString('yyyy-MM-dd'))"
+
+          $Content = if (Test-Path -Path $Path) { [System.IO.File]::ReadAllText((Resolve-Path -Path $Path)) } else { "# Changelog`n`nAll notable changes to this module are listed here, newest first`n`n$Marker`n" }
+          $Content = $Content -replace "`r`n", "`n"
+
+          if ($Content -match "(?m)^## \[$([regex]::Escape($Tag))\]") {
+            Write-Output "CHANGELOG.md already contains [ $Tag ]"
+            return
+          }
+          if ($Content -notmatch [regex]::Escape($Marker)) { $Content = $Content.TrimEnd() + "`n`n$Marker`n" }
+
+          # Headings in the release notes are moved down one level so they sit below the release heading
+          $Notes  = ($Notes -replace "`r`n", "`n") -replace '(?m)^(#{1,5}) ', '#$1 '
+          $End    = $Content.IndexOf($Marker) + $Marker.Length
+          $Content = $Content.Substring(0, $End) + "`n`n$Heading`n`n$Notes`n`n" + $Content.Substring($End).TrimStart("`n")
+
+          [System.IO.File]::WriteAllText((Join-Path -Path $PWD -ChildPath 'CHANGELOG.md'), ($Content.TrimEnd() + "`n"), [System.Text.UTF8Encoding]::new($false))
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- CHANGELOG.md
+          git commit -m "docs: add $Tag to CHANGELOG.md [skip ci]"
+          git push origin "HEAD:$env:DEFAULT_BRANCH"
